@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recurring Schedule - {{ recurring.id }}</title>
+    <style>
+        :root { --primary-green: #27ae60; --dark: #2c3e50; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: #f0f2f5; margin: 0; padding: 20px; }
+        .card { max-width: 550px; margin: 30px auto; background: white; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.1); overflow: hidden; }
+        .top-banner { background: var(--primary-green); color: white; padding: 40px 20px; text-align: center; position: relative; }
+        .top-banner h2 { margin: 0; font-size: 22px; }
+        .active-label { position: absolute; top: 15px; right: 20px; background: rgba(255,255,255,0.3); padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+        .main-info { padding: 30px; }
+        .schedule-box { background: #f9fbf9; border: 1px solid #e8f5e9; border-radius: 12px; padding: 20px; margin-bottom: 25px; display: flex; align-items: center; justify-content: space-around; text-align: center; }
+        .info-block span { display: block; font-size: 12px; color: #7f8c8d; text-transform: uppercase; margin-bottom: 5px; }
+        .info-block strong { font-size: 18px; color: var(--primary-green); }
+        .list-item { display: flex; justify-content: space-between; padding: 15px 0; border-bottom: 1px solid #f1f1f1; }
+        .list-item:last-child { border-bottom: none; }
+        .label { color: #95a5a6; font-size: 14px; }
+        .val { color: var(--dark); font-weight: 600; }
+        .action-area { padding: 25px; background: #fafafa; border-top: 1px solid #eee; text-align: center; }
+        .btn-back { display: inline-block; padding: 12px 30px; background: var(--dark); color: white; text-decoration: none; border-radius: 8px; font-weight: 600; transition: 0.3s; }
+        .btn-back:hover { opacity: 0.9; transform: translateY(-1px); }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="top-banner">
+        <div class="active-label">{% if recurring.is_active %}● ACTIVE{% else %}○ INACTIVE{% endif %}</div>
+        <h2>Recurring Transfer Set</h2>
+        <p style="opacity: 0.9; margin-top: 5px;">Managing your automated payment</p>
+    </div>
+
+    <div class="main-info">
+        <div class="schedule-box">
+            <div class="info-block">
+                <span>Frequency</span>
+                <strong>{{ recurring.get_frequency_display }}</strong>
+            </div>
+            <div class="info-block">
+                <span>Amount</span>
+                <strong>₦{{ recurring.amount }}</strong>
+            </div>
+        </div>
+
+        <div class="list-item">
+            <span class="label">Beneficiary Account</span>
+            <span class="val">{{ recurring.beneficiary_account }}</span>
+        </div>
+        <div class="list-item">
+            <span class="label">Beneficiary Bank</span>
+            <span class="val">{{ recurring.beneficiary_bank.name }}</span>
+        </div>
+        <div class="list-item">
+            <span class="label">Next Payment Date</span>
+            <span class="val">{{ recurring.start_date|date:"M d, Y" }}</span>
+        </div>
+        {% if recurring.end_date %}
+        <div class="list-item">
+            <span class="label">Ends On</span>
+            <span class="val">{{ recurring.end_date|date:"M d, Y" }}</span>
+        </div>
+        {% endif %}
+        <div class="list-item">
+            <span class="label">Narration</span>
+            <span class="val">{{ recurring.narration|default:"Not provided" }}</span>
+        </div>
+    </div>
+
+    <div class="action-area">
+        <a href="{% url 'user-profile' %}" class="btn-back">Go to Dashboard</a>
+    </div>
+</div>
+
+</body>
+</html>

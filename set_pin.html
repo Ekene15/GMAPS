@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UBA — Set Transaction PIN</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root { --uba-red: #E61E26; --uba-red-dark: #B71C1C; --uba-black: #1A1A1A; --uba-gray: #6B7280; --uba-light: #F4F6F9; }
+        body { font-family: 'Nunito', sans-serif; background: var(--uba-light); min-height: 100vh; }
+        .top-bar { background: var(--uba-red); height: 60px; display: flex; align-items: center; padding: 0 5%; }
+        .top-bar-brand { display: flex; align-items: center; gap: 10px; color: white; font-weight: 800; font-size: 1.3rem; letter-spacing: 0.08em; text-decoration: none; }
+        .page-body { display: flex; align-items: center; justify-content: center; padding: 50px 20px; }
+        .form-card { background: white; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.08); padding: 40px 45px; width: 100%; max-width: 420px; text-align: center; }
+        .shield-icon { font-size: 3rem; margin-bottom: 8px; }
+        h2 { font-size: 1.4rem; font-weight: 800; color: var(--uba-black); margin-bottom: 6px; }
+        .subtitle { color: var(--uba-gray); font-size: 0.88rem; margin-bottom: 4px; }
+        .red-bar { width: 44px; height: 4px; background: var(--uba-red); border-radius: 4px; margin: 10px auto 24px; }
+        form p { margin-bottom: 16px; text-align: left; }
+        form p label { display: block; font-size: 0.85rem; font-weight: 700; color: var(--uba-black); margin-bottom: 6px; }
+        form p input { width: 100%; padding: 11px 15px; border: 1.5px solid #E5E7EB; border-radius: 10px; font-size: 0.92rem; font-family: 'Nunito',sans-serif; color: var(--uba-black); background: #FAFAFA; transition: border-color 0.2s; letter-spacing: 0.2em; text-align: center; font-size: 1.3rem; }
+        form p input:focus { outline: none; border-color: var(--uba-red); box-shadow: 0 0 0 3px rgba(230,30,38,0.08); }
+        .errorlist { list-style: none; color: var(--uba-red); font-size: 0.8rem; font-weight: 600; margin-top: 4px; }
+        .btn-submit { width: 100%; padding: 13px; background: var(--uba-red); color: white; font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 800; border: none; border-radius: 10px; cursor: pointer; transition: background 0.2s; margin-top: 6px; }
+        .btn-submit:hover { background: var(--uba-red-dark); }
+        .back-link { display: block; text-align: center; margin-top: 16px; color: var(--uba-gray); font-size: 0.88rem; font-weight: 600; text-decoration: none; }
+        .back-link:hover { color: var(--uba-red); }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <a href="{% url 'user-profile' %}" class="top-bar-brand">
+            <svg width="34" height="34" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><rect width="60" height="60" rx="6" fill="rgba(255,255,255,0.2)"/><text x="50%" y="57%" dominant-baseline="middle" text-anchor="middle" font-family="Arial Black,sans-serif" font-weight="900" font-size="19" fill="white">UBA</text></svg>
+            UBA
+        </a>
+    </div>
+    <div class="page-body">
+        <div class="form-card">
+            <div class="shield-icon">🔐</div>
+            <h2>Set Transaction PIN</h2>
+            <p class="subtitle">Your PIN protects all your transactions</p>
+            <div class="red-bar"></div>
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit" class="btn-submit">Set PIN Securely</button>
+            </form>
+            <a href="{% url 'user-profile' %}" class="back-link">← Back to Dashboard</a>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UBA — My Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --uba-red: #E61E26;
+            --uba-red-dark: #B71C1C;
+            --uba-red-light: #FCE8E9;
+            --uba-black: #1A1A1A;
+            --uba-gray: #6B7280;
+            --uba-light: #F4F6F9;
+            --white: #FFFFFF;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+        }
+        body { font-family: 'Nunito', sans-serif; background: var(--uba-light); color: var(--uba-black); margin: 0; }
+
+        /* Navbar */
+        .navbar {
+            background: var(--white);
+            padding: 0 5%;
+            height: 66px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 1px 0 #E5E7EB;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav-brand { display: flex; align-items: center; gap: 10px; }
+        .nav-brand-name { font-size: 1.4rem; font-weight: 800; color: var(--uba-red); letter-spacing: 0.08em; }
+        .nav-brand-sub { font-size: 0.7rem; color: var(--uba-gray); font-weight: 600; margin-top: -4px; }
+        .nav-right { display: flex; align-items: center; gap: 16px; font-size: 0.9rem; }
+        .nav-welcome { color: var(--uba-gray); font-weight: 600; }
+        .nav-welcome strong { color: var(--uba-black); }
+
+        /* PIN banner */
+        #pin-banner {
+            position: fixed; top: -100px; left: 0; width: 100%;
+            background: var(--danger); color: white; padding: 12px;
+            z-index: 1000; transition: 0.5s; text-align: center;
+            font-size: 0.9rem; font-weight: 700;
+        }
+        #pin-banner a { color: white; text-decoration: underline; }
+
+        .container { max-width: 1050px; margin: 0 auto; padding: 30px 20px; }
+
+        /* Balance Card */
+        .balance-card {
+            background: linear-gradient(135deg, var(--uba-red) 0%, #8B0000 100%);
+            color: white;
+            padding: 32px 36px;
+            border-radius: 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 12px 30px rgba(230,30,38,0.25);
+            position: relative;
+            overflow: hidden;
+        }
+        .balance-card::before {
+            content: '';
+            position: absolute;
+            top: -40px; right: -40px;
+            width: 200px; height: 200px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.06);
+        }
+        .balance-card::after {
+            content: 'UBA';
+            position: absolute;
+            bottom: 10px; right: 24px;
+            font-size: 4.5rem;
+            font-weight: 900;
+            color: rgba(255,255,255,0.06);
+            letter-spacing: 0.1em;
+        }
+        .balance-label { font-size: 0.85rem; opacity: 0.8; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+        .balance-amount { font-size: 2.8rem; font-weight: 800; margin: 8px 0 4px; }
+        .balance-account { font-size: 0.82rem; opacity: 0.7; }
+
+        /* Quick actions */
+        .section-title { font-size: 1rem; font-weight: 800; color: var(--uba-black); margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.05em; }
+        .actions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; margin-bottom: 28px; }
+        .action-btn {
+            background: var(--white);
+            padding: 20px 16px;
+            border-radius: 16px;
+            text-align: center;
+            text-decoration: none;
+            color: var(--uba-black);
+            font-weight: 700;
+            font-size: 0.88rem;
+            transition: all 0.2s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border: 1.5px solid transparent;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        .action-btn:hover { transform: translateY(-4px); border-color: var(--uba-red); box-shadow: 0 8px 20px rgba(230,30,38,0.1); }
+        .action-icon {
+            width: 46px; height: 46px;
+            background: var(--uba-red-light);
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem;
+        }
+
+        /* Cards */
+        .card { background: var(--white); padding: 24px; border-radius: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); margin-bottom: 22px; border: 1px solid #F0F2F5; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .card-header h3 { font-size: 1.05rem; font-weight: 800; }
+        .card-header a { color: var(--uba-red); font-size: 0.85rem; font-weight: 700; text-decoration: none; }
+        .info-row { display: flex; justify-content: space-between; padding: 13px 0; border-bottom: 1px solid #F0F2F5; }
+        .info-row:last-child { border: none; }
+        .info-label { color: var(--uba-gray); font-size: 0.88rem; }
+        .info-value { font-weight: 700; font-size: 0.9rem; }
+
+        /* Table */
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; color: var(--uba-gray); font-size: 0.73rem; padding: 10px 6px; border-bottom: 2px solid #F0F2F5; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+        td { padding: 14px 6px; border-bottom: 1px solid #F0F2F5; font-size: 0.88rem; }
+        .status-badge { font-size: 0.68rem; font-weight: 800; padding: 4px 10px; border-radius: 20px; text-transform: uppercase; }
+        .SUCCESSFUL { color: var(--success); background: #ECFDF5; }
+        .FAILED { color: var(--danger); background: #FEF2F2; }
+        .REVERSED { color: var(--warning); background: #FFFBEB; }
+        .PENDING { color: var(--warning); background: #FFFBEB; }
+
+        /* Logout */
+        .btn-logout { background: none; border: 2px solid var(--danger); color: var(--danger); padding: 10px 28px; border-radius: 10px; cursor: pointer; font-weight: 700; font-family: 'Nunito',sans-serif; font-size: 0.95rem; transition: 0.2s; }
+        .btn-logout:hover { background: var(--danger); color: white; }
+        .logout-container { text-align: center; margin-top: 28px; padding-bottom: 20px; }
+
+        /* LEO FAB */
+        .leo-fab {
+            position: fixed; bottom: 28px; right: 28px;
+            z-index: 9999; display: flex; flex-direction: column; align-items: flex-end;
+            text-decoration: none !important;
+        }
+        .leo-tooltip {
+            background: var(--uba-black);
+            color: white; padding: 9px 16px; border-radius: 12px;
+            font-size: 0.82rem; font-weight: 700; margin-bottom: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            position: relative; white-space: nowrap;
+            animation: float 3s ease-in-out infinite;
+            font-family: 'Nunito', sans-serif;
+        }
+        .leo-tooltip::after { content:''; position:absolute; bottom:-5px; right:22px; border-left:6px solid transparent; border-right:6px solid transparent; border-top:6px solid var(--uba-black); }
+        .leo-btn {
+            width: 66px; height: 66px;
+            background: linear-gradient(135deg, var(--uba-red) 0%, #8B0000 100%);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 6px 24px rgba(230,30,38,0.4);
+            transition: all 0.3s cubic-bezier(0.175,0.885,0.32,1.275);
+            overflow: hidden;
+        }
+        .leo-btn:hover { transform: scale(1.1) rotate(5deg); box-shadow: 0 10px 30px rgba(230,30,38,0.5); }
+        /* Leo avatar SVG face */
+        .leo-btn svg { width: 40px; height: 40px; }
+        @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+    </style>
+</head>
+<body>
+
+<!-- Leo FAB -->
+<a href="{% url 'leo-chat' %}" class="leo-fab">
+    <div class="leo-tooltip">💬 Chat with Leo</div>
+    <div class="leo-btn">
+        <!-- Leo robot face SVG -->
+        <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="30" cy="30" r="30" fill="white" fill-opacity="0.15"/>
+            <!-- Head -->
+            <rect x="14" y="16" width="32" height="26" rx="8" fill="white"/>
+            <!-- Eyes -->
+            <circle cx="22" cy="26" r="4" fill="#E61E26"/>
+            <circle cx="38" cy="26" r="4" fill="#E61E26"/>
+            <circle cx="23" cy="25" r="1.5" fill="white"/>
+            <circle cx="39" cy="25" r="1.5" fill="white"/>
+            <!-- Smile -->
+            <path d="M22 34 Q30 40 38 34" stroke="#E61E26" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <!-- Antenna -->
+            <line x1="30" y1="16" x2="30" y2="10" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="30" cy="8" r="3" fill="white"/>
+            <!-- Ears -->
+            <rect x="10" y="22" width="4" height="8" rx="2" fill="white"/>
+            <rect x="46" y="22" width="4" height="8" rx="2" fill="white"/>
+        </svg>
+    </div>
+</a>
+
+{% if not pin %}
+<div id="pin-banner">
+    ⚠️ Security Alert: <a href="{% url 'set-transaction-pin' %}">Set your Transaction PIN</a> to enable transfers.
+</div>
+{% endif %}
+
+<div class="navbar">
+    <div class="nav-brand">
+        <svg width="38" height="38" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+            <rect width="60" height="60" rx="6" fill="#E61E26"/>
+            <text x="50%" y="57%" dominant-baseline="middle" text-anchor="middle" font-family="Arial Black,sans-serif" font-weight="900" font-size="19" fill="white">UBA</text>
+        </svg>
+        <div>
+            <div class="nav-brand-name">UBA</div>
+            <div class="nav-brand-sub">Internet Banking</div>
+        </div>
+    </div>
+    <div class="nav-right">
+        <span class="nav-welcome">Welcome, <strong>{{ account.first_name }}</strong></span>
+    </div>
+</div>
+
+<div class="container">
+    {% if account %}
+    <div class="balance-card">
+        <div class="balance-label">Available Balance</div>
+        <div class="balance-amount">₦<span class="money">{{ account.account_balance }}</span></div>
+        <div class="balance-account">Account No: {{ account.account_number }}</div>
+    </div>
+
+    <div class="section-title">Quick Actions</div>
+    <div class="actions-grid">
+        <a href="{% url 'transfer-withdraw' %}" class="action-btn"><div class="action-icon">💸</div>Transfer</a>
+        <a href="{% url 'bill-create' %}" class="action-btn"><div class="action-icon">💡</div>Pay Bills</a>
+        <a href="{% url 'recurring-list' %}" class="action-btn"><div class="action-icon">🔄</div>Recurring</a>
+        <a href="{% url 'beneficiary-list' %}" class="action-btn"><div class="action-icon">👥</div>Beneficiaries</a>
+        <a href="{% url 'leo-chat' %}" class="action-btn"><div class="action-icon">🤖</div>Ask Leo</a>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-bottom:16px;font-size:1.05rem;font-weight:800;">Account Information</h3>
+        <div class="info-row"><span class="info-label">Full Name</span><span class="info-value">{{ account.first_name }} {{ account.middle_name }} {{ account.last_name }}</span></div>
+        <div class="info-row"><span class="info-label">Email Address</span><span class="info-value">{{ user.username }}</span></div>
+        <div class="info-row">
+            <span class="info-label">PIN Status</span>
+            <span class="info-value">{% if pin %}<span style="color:var(--success)">✅ PIN Set</span>{% else %}<span style="color:var(--danger)">❌ PIN Not Set</span>{% endif %}</span>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3>Recent Transactions</h3>
+            <a href="{% url 'transaction_history' %}">View All →</a>
+        </div>
+        <div style="overflow-x:auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Description</th>
+                        <th style="text-align:right;">Amount</th>
+                        <th style="text-align:right;">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tx in transactions|slice:":3" %}
+                    <tr>
+                        <td style="white-space:nowrap;">{{ tx.created_at|date:"d M H:i" }}</td>
+                        <td>
+                            <div style="font-weight:700;">{% if tx.vendor %}Bill: {{ tx.vendor.name }}{% else %}Transfer{% endif %}</div>
+                            <div style="font-size:0.72rem;color:#9CA3AF;">{{ tx.transaction_ref }}</div>
+                        </td>
+                        <td style="text-align:right;font-weight:800;">₦<span class="money">{{ tx.amount }}</span></td>
+                        <td style="text-align:right;"><span class="status-badge {{ tx.status }}">{{ tx.status }}</span></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" style="text-align:center;padding:2rem;color:#9CA3AF;">No transactions yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="logout-container">
+        <form action="{% url 'logout' %}" method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn-logout">Sign Out</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function formatCurrency() {
+        document.querySelectorAll(".money").forEach(el => {
+            const val = parseFloat(el.innerText.replace(/,/g, ''));
+            if (!isNaN(val)) el.innerText = val.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        });
+    }
+    document.addEventListener("DOMContentLoaded", () => {
+        formatCurrency();
+        const banner = document.getElementById("pin-banner");
+        if (banner) setTimeout(() => banner.style.top = "0", 500);
+    });
+    document.querySelectorAll('form').forEach(form => {
+        form.addEventListener('submit', (e) => {
+            const btn = form.querySelector('button');
+            if (btn && !btn.classList.contains('no-loader')) { btn.disabled = true; btn.innerHTML = "Processing..."; }
+        });
+    });
+</script>
+</body>
+</html>
